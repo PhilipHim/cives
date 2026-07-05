@@ -1,12 +1,11 @@
 import '../global.css';
-import { Stack, useRouter, useSegments } from 'expo-router';
-import { useEffect } from 'react';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
 
-import SplashScreenComponent, { SplashContent } from '@/src/components/SplashScreen';
+import SplashScreenComponent from '@/src/components/SplashScreen';
 import FeedbackButton from '@/src/components/FeedbackButton';
 import { ToastProvider } from '@/src/components/Toast';
 import { AppProvider, useApp } from '@/src/context/AppContext';
@@ -15,25 +14,16 @@ import { COLORS } from '@/src/themes/rn-tokens';
 export { ErrorBoundary } from 'expo-router';
 
 function NavigationGate() {
-  const { onboarded, ready } = useApp();
-  const segments = useSegments();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!ready || onboarded === null) return;
-
-    const inOnboarding = segments[0] === 'onboarding';
-
-    if (!onboarded && !inOnboarding) {
-      router.replace('/onboarding');
-    } else if (onboarded && inOnboarding) {
-      router.replace('/(tabs)');
-    }
-  }, [onboarded, ready, router, segments]);
-
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.bgDark } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'none',
+          contentStyle: { backgroundColor: COLORS.bgDark },
+        }}
+      >
+        <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
@@ -48,32 +38,19 @@ function NavigationGate() {
 
 function RootContent() {
   const { ready } = useApp();
+  const [splashGone, setSplashGone] = useState(false);
 
-  if (!ready) {
-    return (
-      <View style={loading.root}>
-        <SplashContent subtitle="Cives lädt…" />
-      </View>
-    );
-  }
-
-  return <NavigationGate />;
+  return (
+    <View style={loading.root}>
+      {ready && <NavigationGate />}
+      {!splashGone && (
+        <SplashScreenComponent ready={ready} onComplete={() => setSplashGone(true)} />
+      )}
+    </View>
+  );
 }
 
 export default function RootLayout() {
-  const [splashDone, setSplashDone] = useState(false);
-
-  // Atrium pattern: splash is the ONLY root view first — no providers, no expo-splash API
-  if (!splashDone) {
-    return (
-      <SafeAreaProvider>
-        <View style={loading.root}>
-          <SplashScreenComponent onComplete={() => setSplashDone(true)} />
-        </View>
-      </SafeAreaProvider>
-    );
-  }
-
   return (
     <SafeAreaProvider>
       <ToastProvider>
