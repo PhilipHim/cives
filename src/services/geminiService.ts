@@ -6,7 +6,7 @@ import type { ChatResponse, LetterAnalysis } from '@/src/types';
 
 const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY ?? '';
 const TIMEOUT_MS = 45000;
-const MODEL = 'gemini-2.0-flash';
+const MODEL = process.env.EXPO_PUBLIC_GEMINI_MODEL ?? 'gemini-2.5-flash';
 
 function letterSystemPrompt(language: LanguageCode): string {
   const lang = GEMINI_LANGUAGE_NAMES[language];
