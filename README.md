@@ -50,7 +50,7 @@ Built for residents, newcomers, and anyone navigating German administrative life
 
 | Layer | Technology |
 | --- | --- |
-| **Mobile** | React Native, Expo SDK 57, TypeScript (strict) |
+| **Mobile** | React Native, Expo SDK 54, TypeScript (strict) |
 | **Navigation** | Expo Router (bottom tabs) |
 | **Styling** | NativeWind (Tailwind CSS) |
 | **AI** | Google Gemini API (vision + text) |

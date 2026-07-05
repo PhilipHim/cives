@@ -19,7 +19,7 @@ export default function LoadingOverlay({ message }: LoadingOverlayProps) {
 
 const s = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFill,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(17,17,17,0.85)',
     alignItems: 'center',
     justifyContent: 'center',

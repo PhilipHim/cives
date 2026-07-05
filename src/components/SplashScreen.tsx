@@ -84,7 +84,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
 
 const glow = StyleSheet.create({
   wrap: {
-    ...StyleSheet.absoluteFill,
+    ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -96,7 +96,7 @@ const glow = StyleSheet.create({
 
 const s = StyleSheet.create({
   root: {
-    ...StyleSheet.absoluteFill,
+    ...StyleSheet.absoluteFillObject,
     zIndex: 9999,
     alignItems: 'center',
     justifyContent: 'center',
