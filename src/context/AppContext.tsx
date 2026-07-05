@@ -11,6 +11,7 @@ import {
   getUsage,
   isOnboarded,
   setLanguage as persistLanguage,
+  clearOnboarded,
   setOnboarded,
 } from '@/src/services/storage';
 
@@ -28,6 +29,7 @@ interface AppContextValue {
   canQuestion: boolean;
   onboarded: boolean | null;
   completeOnboarding: () => Promise<void>;
+  resetOnboarding: () => Promise<void>;
   ready: boolean;
   isRtl: boolean;
 }
@@ -94,6 +96,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setOnboardedState(true);
   }, []);
 
+  const resetOnboarding = useCallback(async () => {
+    await clearOnboarded();
+    setOnboardedState(false);
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       language,
@@ -109,6 +116,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       canQuestion: canAsk(usage),
       onboarded,
       completeOnboarding,
+      resetOnboarding,
       ready,
       isRtl: language === 'ar',
     }),
@@ -122,6 +130,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       refreshAnalyses,
       onboarded,
       completeOnboarding,
+      resetOnboarding,
       ready,
     ],
   );

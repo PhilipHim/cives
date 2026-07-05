@@ -1,18 +1,18 @@
 import '../global.css';
 import { Stack, useRouter, useSegments } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
+import * as ExpoSplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
 
-import SplashScreenComponent from '@/src/components/SplashScreen';
+import SplashScreenComponent, { CrimsonGlow } from '@/src/components/SplashScreen';
 import FeedbackButton from '@/src/components/FeedbackButton';
 import { ToastProvider } from '@/src/components/Toast';
 import { AppProvider, useApp } from '@/src/context/AppContext';
 import { COLORS } from '@/src/themes/rn-tokens';
 
-SplashScreen.preventAutoHideAsync().catch(() => undefined);
+ExpoSplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -48,13 +48,24 @@ function NavigationGate() {
   );
 }
 
+function LoadingScreen({ label }: { label: string }) {
+  return (
+    <View style={loading.root}>
+      <CrimsonGlow />
+      <View style={loading.center}>
+        <Text style={loading.text}>{label}</Text>
+      </View>
+    </View>
+  );
+}
+
 function RootContent() {
   const { ready } = useApp();
   const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
     if (splashDone && ready) {
-      SplashScreen.hideAsync().catch(() => undefined);
+      ExpoSplashScreen.hideAsync().catch(() => undefined);
     }
   }, [splashDone, ready]);
 
@@ -63,7 +74,7 @@ function RootContent() {
   }
 
   if (!ready) {
-    return <View style={{ flex: 1, backgroundColor: COLORS.bgDark }} />;
+    return <LoadingScreen label="Cives lädt…" />;
   }
 
   return <NavigationGate />;
@@ -80,3 +91,20 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+const loading = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: COLORS.bgDark,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: {
+    color: COLORS.mutedDark,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+});

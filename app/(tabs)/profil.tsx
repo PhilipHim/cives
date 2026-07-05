@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -14,8 +15,9 @@ import { ACCENT, COLORS } from '@/src/themes/rn-tokens';
 const LANGUAGES: LanguageCode[] = ['de', 'en', 'tr', 'ar', 'ua'];
 
 export default function ProfilScreen() {
+  const router = useRouter();
   const { showToast } = useToast();
-  const { t, language, setLanguage, usage } = useApp();
+  const { t, language, setLanguage, usage, resetOnboarding } = useApp();
   const [upgradeVisible, setUpgradeVisible] = useState(false);
 
   const version = Constants.expoConfig?.version ?? '1.0.0';
@@ -80,6 +82,20 @@ export default function ProfilScreen() {
         <Text style={s.version}>
           {t('version')} {version}
         </Text>
+
+        {__DEV__ && (
+          <TouchableOpacity
+            style={s.devReset}
+            onPress={async () => {
+              await resetOnboarding();
+              showToast('Onboarding zurückgesetzt');
+              router.replace('/onboarding');
+            }}
+            activeOpacity={0.85}
+          >
+            <Text style={s.devResetText}>Onboarding zurücksetzen (Dev)</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       <UpgradeModal
@@ -183,5 +199,15 @@ const s = StyleSheet.create({
     color: COLORS.muted,
     fontSize: 13,
     textAlign: 'center',
+  },
+  devReset: {
+    marginTop: 16,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  devResetText: {
+    color: COLORS.muted,
+    fontSize: 12,
+    textDecorationLine: 'underline',
   },
 });

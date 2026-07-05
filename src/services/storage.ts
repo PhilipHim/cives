@@ -36,6 +36,10 @@ export async function setOnboarded(): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEYS.onboarded, 'true');
 }
 
+export async function clearOnboarded(): Promise<void> {
+  await AsyncStorage.removeItem(STORAGE_KEYS.onboarded);
+}
+
 export async function getUsage(): Promise<UsageData> {
   const month = currentMonthKey();
   const raw = await AsyncStorage.getItem(STORAGE_KEYS.usage);
