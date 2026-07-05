@@ -8,6 +8,7 @@ import UpgradeModal from '@/src/components/UpgradeModal';
 import { useToast } from '@/src/components/Toast';
 import { useApp } from '@/src/context/AppContext';
 import { LANGUAGE_LABELS } from '@/src/i18n';
+import { setProUser } from '@/src/services/storage';
 import type { LanguageCode } from '@/src/types';
 import { FREE_ANALYSES_LIMIT, FREE_QUESTIONS_LIMIT } from '@/src/types';
 import { ACCENT, COLORS } from '@/src/themes/rn-tokens';
@@ -17,7 +18,7 @@ const LANGUAGES: LanguageCode[] = ['de', 'en', 'tr', 'ar', 'ua'];
 export default function ProfilScreen() {
   const router = useRouter();
   const { showToast } = useToast();
-  const { t, language, setLanguage, usage, resetOnboarding } = useApp();
+  const { t, language, setLanguage, usage, resetOnboarding, isPro, refreshPro } = useApp();
   const [upgradeVisible, setUpgradeVisible] = useState(false);
 
   const version = Constants.expoConfig?.version ?? '1.0.0';
@@ -84,17 +85,32 @@ export default function ProfilScreen() {
         </Text>
 
         {__DEV__ && (
-          <TouchableOpacity
-            style={s.devReset}
-            onPress={async () => {
-              await resetOnboarding();
-              showToast('Onboarding zurückgesetzt');
-              router.replace('/onboarding');
-            }}
-            activeOpacity={0.85}
-          >
-            <Text style={s.devResetText}>Onboarding zurücksetzen (Dev)</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity
+              style={s.devReset}
+              onPress={async () => {
+                await setProUser(!isPro);
+                await refreshPro();
+                showToast(isPro ? 'Pro deaktiviert' : 'Pro aktiviert (Dev)');
+              }}
+              activeOpacity={0.85}
+            >
+              <Text style={s.devResetText}>
+                {isPro ? 'Pro deaktivieren (Dev)' : 'Pro aktivieren (Dev)'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={s.devReset}
+              onPress={async () => {
+                await resetOnboarding();
+                showToast('Onboarding zurückgesetzt');
+                router.replace('/onboarding');
+              }}
+              activeOpacity={0.85}
+            >
+              <Text style={s.devResetText}>Onboarding zurücksetzen (Dev)</Text>
+            </TouchableOpacity>
+          </>
         )}
       </ScrollView>
 

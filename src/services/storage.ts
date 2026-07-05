@@ -8,6 +8,8 @@ export const STORAGE_KEYS = {
   usage: 'cives_usage',
   analyses: 'cives_analyses_history',
   checkedActions: 'cives_checked_actions',
+  checkedDocuments: 'cives_checked_documents',
+  isPro: 'cives_is_pro',
 } as const;
 
 export function currentMonthKey(): string {
@@ -113,4 +115,27 @@ export async function getCheckedActions(analysisId: string): Promise<boolean[]> 
 
 export async function saveCheckedActions(analysisId: string, checked: boolean[]): Promise<void> {
   await AsyncStorage.setItem(`${STORAGE_KEYS.checkedActions}:${analysisId}`, JSON.stringify(checked));
+}
+
+export async function getCheckedDocuments(analysisId: string): Promise<boolean[]> {
+  const raw = await AsyncStorage.getItem(`${STORAGE_KEYS.checkedDocuments}:${analysisId}`);
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as boolean[];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveCheckedDocuments(analysisId: string, checked: boolean[]): Promise<void> {
+  await AsyncStorage.setItem(`${STORAGE_KEYS.checkedDocuments}:${analysisId}`, JSON.stringify(checked));
+}
+
+export async function isProUser(): Promise<boolean> {
+  const value = await AsyncStorage.getItem(STORAGE_KEYS.isPro);
+  return value === 'true';
+}
+
+export async function setProUser(value: boolean): Promise<void> {
+  await AsyncStorage.setItem(STORAGE_KEYS.isPro, value ? 'true' : 'false');
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native';
-import { Check, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, TouchableOpacity, UIManager, View } from 'react-native';
+import { Check, ChevronDown, ChevronUp, FileText } from 'lucide-react-native';
 import type { LetterAnalysis } from '@/src/types';
 import { useApp } from '@/src/context/AppContext';
 import { daysUntilDeadline } from '@/src/lib/validate';
@@ -15,6 +15,9 @@ interface AnalysisResultViewProps {
   result: LetterAnalysis;
   checkedActions: boolean[];
   onToggleAction: (index: number) => void;
+  checkedDocuments: boolean[];
+  onToggleDocument: (index: number) => void;
+  onComposeObjection?: () => void;
 }
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
@@ -30,6 +33,9 @@ export default function AnalysisResultView({
   result,
   checkedActions,
   onToggleAction,
+  checkedDocuments,
+  onToggleDocument,
+  onComposeObjection,
 }: AnalysisResultViewProps) {
   const { t } = useApp();
   const [consequencesOpen, setConsequencesOpen] = useState(false);
@@ -86,12 +92,35 @@ export default function AnalysisResultView({
 
       {result.required_documents.length > 0 && (
         <SectionCard title={t('requiredDocuments')}>
-          {result.required_documents.map((doc) => (
-            <Text key={doc} style={s.listItem}>
-              - {doc}
-            </Text>
-          ))}
+          <Text style={s.progress}>
+            {t('documentsProgress', {
+              ready: checkedDocuments.filter(Boolean).length,
+              total: result.required_documents.length,
+            })}
+          </Text>
+          {result.required_documents.map((doc, index) => {
+            const checked = checkedDocuments[index] ?? false;
+            return (
+              <Pressable
+                key={`${doc}-${index}`}
+                style={s.actionRow}
+                onPress={() => onToggleDocument(index)}
+              >
+                <View style={[s.checkbox, checked && s.checkboxChecked]}>
+                  {checked && <Check size={14} color={COLORS.white} />}
+                </View>
+                <Text style={[s.actionText, checked && s.actionTextChecked]}>{doc}</Text>
+              </Pressable>
+            );
+          })}
         </SectionCard>
+      )}
+
+      {onComposeObjection && (
+        <TouchableOpacity style={s.objectionBtn} onPress={onComposeObjection} activeOpacity={0.85}>
+          <FileText size={20} color={COLORS.white} />
+          <Text style={s.objectionBtnText}>{t('widerspruchVerfassen')}</Text>
+        </TouchableOpacity>
       )}
 
       <Pressable style={s.card} onPress={toggleConsequences}>
@@ -240,5 +269,25 @@ const s = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginTop: 8,
+  },
+  progress: {
+    color: COLORS.mutedDark,
+    fontSize: 13,
+    marginBottom: 8,
+  },
+  objectionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    backgroundColor: ACCENT.primary,
+    borderRadius: 14,
+    paddingVertical: 16,
+    marginTop: 4,
+  },
+  objectionBtnText: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontWeight: '700',
   },
 });

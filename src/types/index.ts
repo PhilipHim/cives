@@ -27,6 +27,20 @@ export interface StoredAnalysis {
   checkedActions: boolean[];
 }
 
+export interface AuthorityResult {
+  name: string;
+  address_hint: string;
+  website: string;
+}
+
+export type SituationId =
+  | 'kuendigung'
+  | 'ummeldung'
+  | 'bafoeg'
+  | 'krankenversicherung'
+  | 'fuehrerschein'
+  | 'steuererklaerung';
+
 export interface ChatResponse {
   answer: string;
   steps: string[];

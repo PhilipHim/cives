@@ -1,8 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import type { LanguageCode } from '@/src/types';
 import { GEMINI_LANGUAGE_NAMES } from '@/src/i18n';
-import { parseJsonFromText, validateChatResponse, validateLetterAnalysis } from '@/src/lib/validate';
-import type { ChatResponse, LetterAnalysis } from '@/src/types';
+import { parseJsonFromText, validateChatResponse, validateLetterAnalysis, validateAuthorityResults } from '@/src/lib/validate';
+import type { AuthorityResult, ChatResponse, LetterAnalysis } from '@/src/types';
 
 const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY ?? '';
 const TIMEOUT_MS = 45000;
@@ -94,6 +94,67 @@ export async function askBureaucracyQuestion(
     const text = result.response.text();
     const parsed = parseJsonFromText(text);
     const validated = validateChatResponse(parsed);
+    if (!validated) throw new Error('invalid_response');
+    return validated;
+  } catch (err) {
+    if (err instanceof Error) {
+      if (err.message === 'api_key_missing') throw err;
+      if (err.message === 'timeout') throw new Error('timeout');
+      if (err.message === 'invalid_response' || err.message === 'invalid_json') {
+        throw new Error('invalid_response');
+      }
+    }
+    throw new Error('network_error');
+  }
+}
+
+const WIDERSPRUCH_PROMPT =
+  'Based on this government document analysis, generate a formal German Widerspruch (objection letter) template. Include: date placeholder, sender address placeholder, recipient authority, reference number placeholder, formal objection statement, legal basis where applicable, and closing. Return as plain formatted text, not JSON.';
+
+export async function generateWiderspruch(analysis: LetterAnalysis): Promise<string> {
+  assertApiKey();
+
+  const genAI = new GoogleGenerativeAI(API_KEY);
+  const model = genAI.getGenerativeModel({ model: MODEL });
+
+  try {
+    const result = await withTimeout(
+      model.generateContent([
+        WIDERSPRUCH_PROMPT,
+        `Analysis:\n${JSON.stringify(analysis, null, 2)}`,
+      ]),
+      TIMEOUT_MS,
+    );
+
+    const text = result.response.text().trim();
+    if (!text) throw new Error('invalid_response');
+    return text;
+  } catch (err) {
+    if (err instanceof Error) {
+      if (err.message === 'api_key_missing') throw err;
+      if (err.message === 'timeout') throw new Error('timeout');
+      if (err.message === 'invalid_response') throw new Error('invalid_response');
+    }
+    throw new Error('network_error');
+  }
+}
+
+export async function findAuthorities(plz: string): Promise<AuthorityResult[]> {
+  assertApiKey();
+
+  const genAI = new GoogleGenerativeAI(API_KEY);
+  const model = genAI.getGenerativeModel({
+    model: MODEL,
+    generationConfig: { responseMimeType: 'application/json' },
+  });
+
+  const prompt = `For PLZ ${plz} in Germany, provide the most relevant local authorities with their official website URLs: Einwohnermeldeamt, Finanzamt, Jobcenter, Ausländerbehörde, KFZ-Zulassungsstelle. Return as JSON array with name, address_hint, and website fields.`;
+
+  try {
+    const result = await withTimeout(model.generateContent(prompt), TIMEOUT_MS);
+    const text = result.response.text();
+    const parsed = parseJsonFromText(text);
+    const validated = validateAuthorityResults(parsed);
     if (!validated) throw new Error('invalid_response');
     return validated;
   } catch (err) {

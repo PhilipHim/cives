@@ -1,4 +1,5 @@
 import type { ChatResponse, LetterAnalysis, UrgencyLevel } from '@/src/types';
+import type { AuthorityResult } from '@/src/types';
 
 function isString(value: unknown): value is string {
   return typeof value === 'string';
@@ -89,4 +90,32 @@ export function daysUntilDeadline(deadline: string | null): number | null {
   target.setHours(0, 0, 0, 0);
   const diff = target.getTime() - now.getTime();
   return Math.round(diff / (1000 * 60 * 60 * 24));
+}
+
+export type DeadlineUrgency = 'critical' | 'warning' | 'safe';
+
+export function deadlineUrgency(days: number): DeadlineUrgency {
+  if (days <= 7) return 'critical';
+  if (days <= 30) return 'warning';
+  return 'safe';
+}
+
+export function validateAuthorityResults(data: unknown): AuthorityResult[] | null {
+  if (!Array.isArray(data)) return null;
+  const results: AuthorityResult[] = [];
+
+  for (const item of data) {
+    if (!item || typeof item !== 'object') return null;
+    const obj = item as Record<string, unknown>;
+    if (!isString(obj.name) || !isString(obj.address_hint) || !isString(obj.website)) {
+      return null;
+    }
+    results.push({
+      name: obj.name,
+      address_hint: obj.address_hint,
+      website: obj.website,
+    });
+  }
+
+  return results.length > 0 ? results : null;
 }

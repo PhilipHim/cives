@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
 import {
@@ -10,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Camera, Image as ImageIcon } from 'lucide-react-native';
+import { Camera, FileText, Image as ImageIcon } from 'lucide-react-native';
 import ErrorCard from '@/src/components/ErrorCard';
 import LoadingOverlay from '@/src/components/LoadingOverlay';
 import UpgradeModal from '@/src/components/UpgradeModal';
@@ -31,19 +33,23 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [showCamera, setShowCamera] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('');
   const [error, setError] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
   const [upgradeVisible, setUpgradeVisible] = useState(false);
   const cameraRef = useRef<CameraView>(null);
 
   const runAnalysis = useCallback(
-    async (base64: string, mimeType = 'image/jpeg') => {
+    async (base64: string, mimeType = 'image/jpeg', isPdf = false) => {
       if (!canScan) {
         setUpgradeVisible(true);
         return;
       }
 
       setLoading(true);
+      setLoadingMessage(isPdf ? t('analyzingPdf') : t('analyzing'));
       setError(false);
+      setPdfError(false);
 
       try {
         const result = await analyzeLetter(base64, language, mimeType);
@@ -66,6 +72,8 @@ export default function ScanScreen() {
         const code = err instanceof Error ? err.message : 'network_error';
         if (code === 'api_key_missing') {
           showToast(t('apiKeyMissing'), 'error');
+        } else if (isPdf) {
+          setPdfError(true);
         } else {
           setError(true);
         }
@@ -111,6 +119,24 @@ export default function ScanScreen() {
     }
   };
 
+  const pickPdf = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: 'application/pdf',
+      copyToCacheDirectory: true,
+    });
+
+    if (result.canceled || !result.assets[0]) return;
+
+    try {
+      const base64 = await FileSystem.readAsStringAsync(result.assets[0].uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      await runAnalysis(base64, 'application/pdf', true);
+    } catch {
+      setPdfError(true);
+    }
+  };
+
   const handleUpgrade = () => {
     setUpgradeVisible(false);
     showToast(t('comingSoon'));
@@ -128,7 +154,7 @@ export default function ScanScreen() {
             <Text style={s.cancelText}>{t('maybeLater')}</Text>
           </TouchableOpacity>
         </SafeAreaView>
-        {loading && <LoadingOverlay message={t('analyzing')} />}
+        {loading && <LoadingOverlay message={loadingMessage} />}
       </View>
     );
   }
@@ -140,8 +166,16 @@ export default function ScanScreen() {
         <Text style={s.subtitle}>{t('scanSubtitle')}</Text>
 
         {error && <ErrorCard onRetry={() => setError(false)} />}
+        {pdfError && (
+          <View style={s.pdfErrorCard}>
+            <Text style={s.pdfErrorText}>{t('pdfReadError')}</Text>
+            <TouchableOpacity onPress={() => setPdfError(false)}>
+              <Text style={s.pdfErrorRetry}>{t('retry')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
-        {!error && (
+        {!error && !pdfError && (
           <View style={s.actions}>
             <TouchableOpacity style={s.primaryBtn} onPress={handleTakePhoto} activeOpacity={0.85}>
               <Camera size={22} color={COLORS.white} />
@@ -151,11 +185,15 @@ export default function ScanScreen() {
               <ImageIcon size={22} color={ACCENT.primary} />
               <Text style={s.secondaryBtnText}>{t('uploadPhoto')}</Text>
             </TouchableOpacity>
+            <TouchableOpacity style={s.secondaryBtn} onPress={pickPdf} activeOpacity={0.85}>
+              <FileText size={22} color={ACCENT.primary} />
+              <Text style={s.secondaryBtnText}>{t('uploadPdf')}</Text>
+            </TouchableOpacity>
           </View>
         )}
       </View>
 
-      {loading && <LoadingOverlay message={t('analyzing')} />}
+      {loading && <LoadingOverlay message={loadingMessage} />}
       <UpgradeModal
         visible={upgradeVisible}
         onClose={() => setUpgradeVisible(false)}
@@ -221,6 +259,24 @@ const s = StyleSheet.create({
   secondaryBtnText: {
     color: ACCENT.primary,
     fontSize: 17,
+    fontWeight: '700',
+  },
+  pdfErrorCard: {
+    backgroundColor: COLORS.cardDark,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.error,
+    padding: 16,
+    gap: 12,
+  },
+  pdfErrorText: {
+    color: COLORS.textDark,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  pdfErrorRetry: {
+    color: ACCENT.primary,
+    fontSize: 15,
     fontWeight: '700',
   },
   cameraRoot: {

@@ -10,6 +10,7 @@ import {
   getLanguage,
   getUsage,
   isOnboarded,
+  isProUser,
   setLanguage as persistLanguage,
   clearOnboarded,
   setOnboarded,
@@ -27,6 +28,8 @@ interface AppContextValue {
   questionsRemaining: number;
   canScan: boolean;
   canQuestion: boolean;
+  isPro: boolean;
+  refreshPro: () => Promise<void>;
   onboarded: boolean | null;
   completeOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
@@ -41,19 +44,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [usage, setUsage] = useState<UsageData>({ month: '', analyses: 0, questions: 0 });
   const [analyses, setAnalyses] = useState<StoredAnalysis[]>([]);
   const [onboarded, setOnboardedState] = useState<boolean | null>(null);
+  const [isPro, setIsPro] = useState(false);
   const [ready, setReady] = useState(false);
 
   const load = useCallback(async () => {
-    const [lang, usageData, history, onboardedFlag] = await Promise.all([
+    const [lang, usageData, history, onboardedFlag, proFlag] = await Promise.all([
       getLanguage(),
       getUsage(),
       getAnalyses(),
       isOnboarded(),
+      isProUser(),
     ]);
     setLanguageState(lang);
     setUsage(usageData);
     setAnalyses(history);
     setOnboardedState(onboardedFlag);
+    setIsPro(proFlag);
     const rtl = lang === 'ar';
     if (I18nManager.isRTL !== rtl) {
       I18nManager.allowRTL(rtl);
@@ -101,6 +107,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setOnboardedState(false);
   }, []);
 
+  const refreshPro = useCallback(async () => {
+    setIsPro(await isProUser());
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       language,
@@ -114,6 +124,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       questionsRemaining: Math.max(0, FREE_QUESTIONS_LIMIT - usage.questions),
       canScan: canAnalyze(usage),
       canQuestion: canAsk(usage),
+      isPro,
+      refreshPro,
       onboarded,
       completeOnboarding,
       resetOnboarding,
@@ -129,6 +141,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       analyses,
       refreshAnalyses,
       onboarded,
+      isPro,
+      refreshPro,
       completeOnboarding,
       resetOnboarding,
       ready,
