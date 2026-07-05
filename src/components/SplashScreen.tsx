@@ -5,7 +5,9 @@ import { ACCENT, COLORS } from '@/src/themes/rn-tokens';
 const SPLASH_DURATION_MS = 1200;
 const FADE_DURATION_MS = 500;
 
-/** Soft crimson bloom behind the shark — same idea as Atrium MintGlow / Geminus splash-glow */
+const SHARK_IMAGE = require('@/assets/jph-shark-splash.png');
+
+/** Soft crimson bloom behind the shark — same idea as Atrium MintGlow */
 export function CrimsonGlow({ size = 320 }: { size?: number }) {
   return (
     <View pointerEvents="none" style={glow.wrap}>
@@ -28,13 +30,31 @@ export function CrimsonGlow({ size = 320 }: { size?: number }) {
   );
 }
 
+/** Shared shark + branding — used on splash and loading screen */
+export function SplashContent({ subtitle }: { subtitle?: string }) {
+  return (
+    <View style={s.content}>
+      <CrimsonGlow />
+      <Image
+        source={SHARK_IMAGE}
+        style={s.logo}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+      />
+      <Text style={s.title}>Cives</Text>
+      <Text style={s.tagline}>by JPH</Text>
+      {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
+    </View>
+  );
+}
+
 interface SplashScreenProps {
   onComplete?: () => void;
 }
 
 /**
- * Atrium-style boot splash — dark surface, soft accent glow, tinted shark.
- * Crimson palette. Shows every cold start / QR scan (no session skip).
+ * Atrium-style boot splash. No expo-splash-screen API — renders immediately
+ * as the only root view so the shark is always visible on QR scan / cold start.
  */
 export default function SplashScreen({ onComplete }: SplashScreenProps) {
   const [visible, setVisible] = useState(true);
@@ -59,15 +79,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
 
   return (
     <Animated.View style={[s.root, { opacity }]} accessibilityElementsHidden>
-      <CrimsonGlow />
-      <Image
-        source={require('@/assets/jph-shark-splash.png')}
-        style={s.logo}
-        resizeMode="contain"
-        accessibilityIgnoresInvertColors
-      />
-      <Text style={s.title}>Cives</Text>
-      <Text style={s.tagline}>by JPH</Text>
+      <SplashContent />
     </Animated.View>
   );
 }
@@ -86,15 +98,18 @@ const glow = StyleSheet.create({
 
 const s = StyleSheet.create({
   root: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 9999,
+    flex: 1,
+    backgroundColor: COLORS.bgDark,
+  },
+  content: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.bgDark,
   },
   logo: {
     width: 224,
     height: 224,
+    zIndex: 2,
     shadowColor: ACCENT.primary,
     shadowOpacity: 0.35,
     shadowRadius: 36,
@@ -106,6 +121,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.5,
     color: COLORS.textDark,
+    zIndex: 2,
   },
   tagline: {
     marginTop: 4,
@@ -115,5 +131,13 @@ const s = StyleSheet.create({
     textTransform: 'uppercase',
     color: ACCENT.primary,
     opacity: 0.7,
+    zIndex: 2,
+  },
+  subtitle: {
+    marginTop: 16,
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.mutedDark,
+    zIndex: 2,
   },
 });

@@ -1,18 +1,16 @@
 import '../global.css';
 import { Stack, useRouter, useSegments } from 'expo-router';
-import * as ExpoSplashScreen from 'expo-splash-screen';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
 
-import SplashScreenComponent, { CrimsonGlow } from '@/src/components/SplashScreen';
+import SplashScreenComponent, { SplashContent } from '@/src/components/SplashScreen';
 import FeedbackButton from '@/src/components/FeedbackButton';
 import { ToastProvider } from '@/src/components/Toast';
 import { AppProvider, useApp } from '@/src/context/AppContext';
 import { COLORS } from '@/src/themes/rn-tokens';
-
-ExpoSplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -48,39 +46,34 @@ function NavigationGate() {
   );
 }
 
-function LoadingScreen({ label }: { label: string }) {
-  return (
-    <View style={loading.root}>
-      <CrimsonGlow />
-      <View style={loading.center}>
-        <Text style={loading.text}>{label}</Text>
-      </View>
-    </View>
-  );
-}
-
 function RootContent() {
   const { ready } = useApp();
-  const [splashDone, setSplashDone] = useState(false);
-
-  useEffect(() => {
-    if (splashDone && ready) {
-      ExpoSplashScreen.hideAsync().catch(() => undefined);
-    }
-  }, [splashDone, ready]);
-
-  if (!splashDone) {
-    return <SplashScreenComponent onComplete={() => setSplashDone(true)} />;
-  }
 
   if (!ready) {
-    return <LoadingScreen label="Cives lädt…" />;
+    return (
+      <View style={loading.root}>
+        <SplashContent subtitle="Cives lädt…" />
+      </View>
+    );
   }
 
   return <NavigationGate />;
 }
 
 export default function RootLayout() {
+  const [splashDone, setSplashDone] = useState(false);
+
+  // Atrium pattern: splash is the ONLY root view first — no providers, no expo-splash API
+  if (!splashDone) {
+    return (
+      <SafeAreaProvider>
+        <View style={loading.root}>
+          <SplashScreenComponent onComplete={() => setSplashDone(true)} />
+        </View>
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <ToastProvider>
@@ -96,15 +89,5 @@ const loading = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: COLORS.bgDark,
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: {
-    color: COLORS.mutedDark,
-    fontSize: 14,
-    fontWeight: '600',
   },
 });
