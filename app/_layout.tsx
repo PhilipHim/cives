@@ -1,56 +1,82 @@
-import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import '../global.css';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import SplashScreenComponent from '@/src/components/SplashScreen';
+import FeedbackButton from '@/src/components/FeedbackButton';
+import { ToastProvider } from '@/src/components/Toast';
+import { AppProvider, useApp } from '@/src/context/AppContext';
+import { COLORS } from '@/src/themes/rn-tokens';
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
-};
+export { ErrorBoundary } from 'expo-router';
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
-
-export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
+function NavigationGate() {
+  const { onboarded, ready } = useApp();
+  const segments = useSegments();
+  const router = useRouter();
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
+    if (!ready || onboarded === null) return;
+
+    const inOnboarding = segments[0] === 'onboarding';
+
+    if (!onboarded && !inOnboarding) {
+      router.replace('/onboarding');
+    } else if (onboarded && inOnboarding) {
+      router.replace('/(tabs)');
     }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
-
-  return <RootLayoutNav />;
-}
-
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  }, [onboarded, ready, router, segments]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.bgDark } }}>
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="analysis/[id]"
+          options={{ presentation: 'card', animation: 'slide_from_right' }}
+        />
       </Stack>
-    </ThemeProvider>
+      <FeedbackButton />
+    </>
+  );
+}
+
+function RootContent() {
+  const { ready } = useApp();
+  const [splashDone, setSplashDone] = useState(false);
+
+  useEffect(() => {
+    if (splashDone && ready) {
+      SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [splashDone, ready]);
+
+  if (!splashDone) {
+    return <SplashScreenComponent onComplete={() => setSplashDone(true)} />;
+  }
+
+  if (!ready) {
+    return <View style={{ flex: 1, backgroundColor: COLORS.bgDark }} />;
+  }
+
+  return <NavigationGate />;
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <ToastProvider>
+        <AppProvider>
+          <RootContent />
+        </AppProvider>
+      </ToastProvider>
+    </SafeAreaProvider>
   );
 }
