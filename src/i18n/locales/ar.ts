@@ -1,7 +1,7 @@
 import type { Translations } from '../types';
 
 const ar: Translations = {
-  appName: 'Cives',
+  appName: 'Acheron',
   appTagline: 'by JPH',
   tabHome: 'الرئيسية',
   tabScan: 'مسح',
@@ -51,7 +51,7 @@ const ar: Translations = {
   proPrice: '4.99 يورو/شهر',
   comingSoon: 'قريباً',
   version: 'الإصدار',
-  upgradeTitle: 'Cives Pro',
+  upgradeTitle: 'Acheron Pro',
   upgradeSubtitle: 'تحليل وأسئلة بلا حدود.',
   proBenefit1: 'تحليلات رسائل غير محدودة',
   proBenefit2: 'أسئلة غير محدودة',
@@ -65,11 +65,11 @@ const ar: Translations = {
   onboarding1Title: 'افهم رسائل الحكومة أخيراً',
   onboarding1Body: 'رسائل رسمية معقدة تُترجم إلى لغة بسيطة — واضحة فوراً.',
   onboarding2Title: 'التقط صورة — نحن نشرح الباقي',
-  onboarding2Body: 'صوّر رسالتك. Cives يكتشف المواعيد والخطوات التالية.',
+  onboarding2Body: 'صوّر رسالتك. Acheron يكتشف المواعيد والخطوات التالية.',
   onboarding3Title: 'واضح. بسيط. بلغتك.',
   onboarding3Body: 'ألمانية، إنجليزية، تركية، عربية أو أوكرانية — أنت تختار.',
   selectLanguage: 'اختر اللغة',
-  feedbackTitle: 'Feedback zu Cives',
+  feedbackTitle: 'Feedback zu Acheron',
   feedbackPlaceholder: 'ملاحظاتك…',
   feedbackSend: 'إرسال',
   feedbackThanks: 'شكراً! سيفتح تطبيق البريد قريباً.',

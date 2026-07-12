@@ -1,5 +1,5 @@
 /**
- * React Native runtime tokens — keep in sync with cives.theme.ts
+ * React Native runtime tokens — keep in sync with acheron.theme.ts
  * Palette: Crimson
  */
 

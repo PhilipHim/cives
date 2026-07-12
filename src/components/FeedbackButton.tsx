@@ -48,7 +48,7 @@ export default function FeedbackButton() {
     if (!isValid) return;
 
     const stars = rating > 0 ? `${rating}/5` : '—';
-    const subject = encodeURIComponent(`Cives Feedback (${stars})`);
+    const subject = encodeURIComponent(`Acheron Feedback (${stars})`);
     const body = encodeURIComponent(
       [rating > 0 ? `Rating: ${rating}/5` : null, '', trimmed].filter(Boolean).join('\n'),
     );

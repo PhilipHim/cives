@@ -10,7 +10,7 @@
 
 </p>
 
-<h1 align="center"><strong>Cives</strong></h1>
+<h1 align="center"><strong>Acheron</strong></h1>
 
 <p align="center">
   Turn any government letter into a clear action plan — in your language.
@@ -31,7 +31,7 @@
 
 ## Overview
 
-Cives is a multilingual German bureaucracy assistant that helps you understand government letters and get clear answers to administrative questions. Photograph any official document, and Cives returns a structured action plan — deadlines, required steps, documents, and plain-language explanations — in your chosen language.
+Acheron is a multilingual German bureaucracy assistant that helps you understand government letters and get clear answers to administrative questions. Photograph any official document, and Acheron returns a structured action plan — deadlines, required steps, documents, and plain-language explanations — in your chosen language.
 
 Built for residents, newcomers, and anyone navigating German administrative life without fluent bureaucratic German.
 
@@ -56,7 +56,7 @@ Built for residents, newcomers, and anyone navigating German administrative life
 | **AI** | Google Gemini API (vision + text) |
 | **Storage** | AsyncStorage (local persistence) |
 | **Icons** | Lucide React Native |
-| **Theme** | Crimson — `src/themes/cives.theme.ts` |
+| **Theme** | Crimson — `src/themes/acheron.theme.ts` |
 
 ## Getting Started
 
@@ -64,8 +64,8 @@ Built for residents, newcomers, and anyone navigating German administrative life
 
 ```bash
 # Clone the repository
-git clone https://github.com/PhilipHim/cives.git
-cd cives
+git clone https://github.com/PhilipHim/acheron.git
+cd acheron
 
 # Install dependencies
 npm install
@@ -90,7 +90,7 @@ Create a `.env` file in the project root:
 
 ## JPH Product Studio
 
-Cives is part of the [JPH Product Studio](https://github.com/PhilipHim) ecosystem — a collection of thoughtfully designed, AI-powered apps built with consistent Atlas UI theming, premium UX, and intentional craft.
+Acheron is part of the [JPH Product Studio](https://github.com/PhilipHim) ecosystem — a collection of thoughtfully designed, AI-powered apps built with consistent Atlas UI theming, premium UX, and intentional craft.
 
 Each JPH product ships with its own accent palette while sharing core design tokens, loading screens, feedback flows, and onboarding patterns.
 

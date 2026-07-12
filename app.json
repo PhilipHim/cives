@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Cives",
-    "slug": "cives",
+    "name": "Acheron",
+    "slug": "acheron",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "cives",
+    "scheme": "acheron",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
@@ -16,8 +16,8 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "Cives needs camera access to scan government letters.",
-        "NSPhotoLibraryUsageDescription": "Cives needs photo library access to upload government letters."
+        "NSCameraUsageDescription": "Acheron needs camera access to scan government letters.",
+        "NSPhotoLibraryUsageDescription": "Acheron needs photo library access to upload government letters."
       }
     },
     "android": {
@@ -49,13 +49,13 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Cives needs camera access to scan government letters."
+          "cameraPermission": "Acheron needs camera access to scan government letters."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cives needs photo library access to upload government letters."
+          "photosPermission": "Acheron needs photo library access to upload government letters."
         }
       ]
     ],

@@ -1,7 +1,7 @@
 import type { Translations } from '../types';
 
 const en: Translations = {
-  appName: 'Cives',
+  appName: 'Acheron',
   appTagline: 'by JPH',
   tabHome: 'Home',
   tabScan: 'Scan',
@@ -51,7 +51,7 @@ const en: Translations = {
   proPrice: '€4.99/month',
   comingSoon: 'Coming soon',
   version: 'Version',
-  upgradeTitle: 'Cives Pro',
+  upgradeTitle: 'Acheron Pro',
   upgradeSubtitle: 'Analyze and ask without limits.',
   proBenefit1: 'Unlimited letter analyses',
   proBenefit2: 'Unlimited questions',
@@ -65,11 +65,11 @@ const en: Translations = {
   onboarding1Title: 'Finally understand government letters',
   onboarding1Body: 'Complex official letters translated into plain language — instantly clear.',
   onboarding2Title: 'Take a photo — we explain the rest',
-  onboarding2Body: 'Photograph your letter. Cives finds deadlines, duties, and next steps.',
+  onboarding2Body: 'Photograph your letter. Acheron finds deadlines, duties, and next steps.',
   onboarding3Title: 'Clear. Simple. In your language.',
   onboarding3Body: 'German, English, Turkish, Arabic, or Ukrainian — your choice.',
   selectLanguage: 'Choose language',
-  feedbackTitle: 'Feedback zu Cives',
+  feedbackTitle: 'Feedback zu Acheron',
   feedbackPlaceholder: 'Your feedback…',
   feedbackSend: 'Send',
   feedbackThanks: 'Thanks! Your email app will open shortly.',

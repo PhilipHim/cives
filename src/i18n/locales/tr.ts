@@ -1,7 +1,7 @@
 import type { Translations } from '../types';
 
 const tr: Translations = {
-  appName: 'Cives',
+  appName: 'Acheron',
   appTagline: 'by JPH',
   tabHome: 'Ana Sayfa',
   tabScan: 'Tara',
@@ -51,7 +51,7 @@ const tr: Translations = {
   proPrice: '4,99 €/ay',
   comingSoon: 'Yakinda',
   version: 'Surum',
-  upgradeTitle: 'Cives Pro',
+  upgradeTitle: 'Acheron Pro',
   upgradeSubtitle: 'Sinirsiz analiz ve soru.',
   proBenefit1: 'Sinirsiz mektup analizi',
   proBenefit2: 'Sinirsiz sorular',
@@ -65,11 +65,11 @@ const tr: Translations = {
   onboarding1Title: 'Resmi mektuplari sonunda anlayin',
   onboarding1Body: 'Karmasik resmi mektuplar sade dile cevrilir — aninda anlasilir.',
   onboarding2Title: 'Fotograf cekin — gerisini biz aciklayalim',
-  onboarding2Body: 'Mektubunuzun fotografini cekin. Cives son tarihleri ve adimlari bulur.',
+  onboarding2Body: 'Mektubunuzun fotografini cekin. Acheron son tarihleri ve adimlari bulur.',
   onboarding3Title: 'Acik. Basit. Sizin dilinizde.',
   onboarding3Body: 'Almanca, Ingilizce, Turkce, Arapca veya Ukraynaca — siz secin.',
   selectLanguage: 'Dil secin',
-  feedbackTitle: 'Feedback zu Cives',
+  feedbackTitle: 'Feedback zu Acheron',
   feedbackPlaceholder: 'Geri bildiriminiz…',
   feedbackSend: 'Gonder',
   feedbackThanks: 'Tesekkurler! E-posta uygulamaniz acilacak.',

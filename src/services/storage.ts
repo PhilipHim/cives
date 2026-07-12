@@ -3,13 +3,13 @@ import type { LanguageCode, StoredAnalysis, UsageData } from '@/src/types';
 import { FREE_ANALYSES_LIMIT, FREE_QUESTIONS_LIMIT } from '@/src/types';
 
 export const STORAGE_KEYS = {
-  language: 'cives_language',
-  onboarded: 'cives_onboarded_v1',
-  usage: 'cives_usage',
-  analyses: 'cives_analyses_history',
-  checkedActions: 'cives_checked_actions',
-  checkedDocuments: 'cives_checked_documents',
-  isPro: 'cives_is_pro',
+  language: 'acheron_language',
+  onboarded: 'acheron_onboarded_v1',
+  usage: 'acheron_usage',
+  analyses: 'acheron_analyses_history',
+  checkedActions: 'acheron_checked_actions',
+  checkedDocuments: 'acheron_checked_documents',
+  isPro: 'acheron_is_pro',
 } as const;
 
 export function currentMonthKey(): string {

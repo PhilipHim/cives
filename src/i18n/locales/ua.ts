@@ -1,7 +1,7 @@
 import type { Translations } from '../types';
 
 const ua: Translations = {
-  appName: 'Cives',
+  appName: 'Acheron',
   appTagline: 'by JPH',
   tabHome: 'Головна',
   tabScan: 'Скан',
@@ -51,7 +51,7 @@ const ua: Translations = {
   proPrice: '4,99 €/місяць',
   comingSoon: 'Незабаром',
   version: 'Версія',
-  upgradeTitle: 'Cives Pro',
+  upgradeTitle: 'Acheron Pro',
   upgradeSubtitle: 'Аналізуйте та питайте без обмежень.',
   proBenefit1: 'Необмежені аналізи листів',
   proBenefit2: 'Необмежені питання',
@@ -65,11 +65,11 @@ const ua: Translations = {
   onboarding1Title: 'Нарешті зрозуміти офіційні листи',
   onboarding1Body: 'Складні офіційні листи перекладаються простою мовою — одразу зрозуміло.',
   onboarding2Title: 'Зробіть фото — ми пояснимо решту',
-  onboarding2Body: 'Сфотографуйте лист. Cives знаходить терміни та наступні кроки.',
+  onboarding2Body: 'Сфотографуйте лист. Acheron знаходить терміни та наступні кроки.',
   onboarding3Title: 'Чітко. Просто. Вашою мовою.',
   onboarding3Body: 'Німецька, англійська, турецька, арабська чи українська — ви обираєте.',
   selectLanguage: 'Оберіть мову',
-  feedbackTitle: 'Feedback zu Cives',
+  feedbackTitle: 'Feedback zu Acheron',
   feedbackPlaceholder: 'Ваш відгук…',
   feedbackSend: 'Надіслати',
   feedbackThanks: 'Дякуємо! Незабаром відкриється пошта.',

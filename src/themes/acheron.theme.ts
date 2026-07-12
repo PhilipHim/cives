@@ -1,15 +1,15 @@
 import { coreTheme } from './core.theme';
 
 // =======================================================
-// Cives Theme
+// Acheron Theme
 // Palette: Crimson
 // =======================================================
 
-export const civesTheme = {
+export const acheronTheme = {
   ...coreTheme,
 
   product: {
-    name: 'Cives',
+    name: 'Acheron',
     palette: 'Crimson',
   },
 
